@@ -8,19 +8,29 @@
 import SwiftUI
 import SwiftData
 
+enum TabSelection: Hashable {
+    case subscriptions, settings, searchTab
+}
+
 struct MainTabView: View {
+    @State var tabSelection: TabSelection = .subscriptions
+    
     var body: some View {
-        TabView {
-            ContentView()
-                .tabItem {
-                    Label("Subscriptions", systemImage: "creditcard.fill")
-                }
+        TabView(selection: $tabSelection) {
+            Tab("Subscriptions", systemImage: "creditcard.fill", value: .subscriptions) {
+                SubscriptionView()
+            }
             
-            SettingsView()
-                .tabItem {
-                    Label("Settings", systemImage: "gear")
-                }
+            Tab("Settings", systemImage: "gear", value: .settings) {
+                SettingsView()
+            }
+            
+            Tab("Search", systemImage: "magnifyingglass", value: .searchTab, role: .search) {
+                SearchView()
+            }
         }
+        .tint(.purple)
+        .tabBarMinimizeBehavior(.onScrollDown)
     }
 }
 

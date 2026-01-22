@@ -8,7 +8,7 @@
 import SwiftUI
 import SwiftData
 
-struct ContentView: View {
+struct SubscriptionView: View {
     @Environment(\.modelContext) private var modelContext
     @Query(sort: \Subscription.dueDate) private var subscriptions: [Subscription]
     
@@ -226,6 +226,6 @@ struct ContentView: View {
 }
 
 #Preview {
-    ContentView()
+    SubscriptionView()
         .modelContainer(for: Subscription.self)
 }

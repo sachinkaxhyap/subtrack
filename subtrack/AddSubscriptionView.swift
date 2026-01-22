@@ -53,6 +53,8 @@ struct AddSubscriptionView: View {
                             }
                         }
                         .padding(.vertical, 8)
+                        
+                        
                     }
                 }
                 
