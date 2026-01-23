@@ -10,7 +10,15 @@ import SwiftUI
 struct ColorSchemeHelper {
     
     // MARK: - Gradient Generator
-    static func gradientForScheme(_ scheme: String) -> LinearGradient {
+    static func gradientForScheme(_ scheme: String, customHex: String? = nil) -> LinearGradient {
+        if scheme == "Custom", let hex = customHex {
+            let color = Color(hex: hex)
+            // Create a gradient from the custom color
+            // For example, mix it with white/black or just a slight variation
+            // A simple approach: Color to Color.opacity(0.7)
+            return LinearGradient(colors: [color, color.opacity(0.6)], startPoint: .topLeading, endPoint: .bottomTrailing)
+        }
+        
         switch scheme.lowercased() {
         case "blue":
             return LinearGradient(colors: [.blue, .cyan], startPoint: .topLeading, endPoint: .bottomTrailing)
@@ -32,7 +40,11 @@ struct ColorSchemeHelper {
     }
     
     // MARK: - Primary Color for Solid Uses
-    static func primaryColorForScheme(_ scheme: String) -> Color {
+    static func primaryColorForScheme(_ scheme: String, customHex: String? = nil) -> Color {
+        if scheme == "Custom", let hex = customHex {
+            return Color(hex: hex)
+        }
+        
         switch scheme.lowercased() {
         case "blue":
             return .blue
@@ -53,4 +65,3 @@ struct ColorSchemeHelper {
         }
     }
 }
-

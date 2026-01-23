@@ -14,15 +14,11 @@ struct SearchView: View {
     
     @State private var searchText = ""
     @State private var editingSubscription: Subscription?
+    @FocusState private var isSearchFocused: Bool
+    @State private var viewModel = SubscriptionViewModel()
     
     private var filteredSubscriptions: [Subscription] {
-        if searchText.isEmpty {
-            return subscriptions
-        }
-        return subscriptions.filter { subscription in
-            subscription.name.localizedCaseInsensitiveContains(searchText) ||
-            subscription.category.localizedCaseInsensitiveContains(searchText)
-        }
+        viewModel.filter(subscriptions, by: searchText)
     }
     
     var body: some View {
@@ -37,9 +33,21 @@ struct SearchView: View {
                 .ignoresSafeArea()
                 
                 if subscriptions.isEmpty {
-                    emptyStateView
+                    EmptyStateView(
+                        icon: "magnifyingglass",
+                        title: "No Subscriptions",
+                        message: "Add some subscriptions first to search through them",
+                        buttonTitle: nil,
+                        action: nil
+                    )
                 } else if filteredSubscriptions.isEmpty {
-                    noResultsView
+                    EmptyStateView(
+                        icon: "doc.text.magnifyingglass",
+                        title: "No Results",
+                        message: "No subscriptions match \"\(searchText)\"",
+                        buttonTitle: nil,
+                        action: nil
+                    )
                 } else {
                     ScrollView {
                         LazyVStack(spacing: 12) {
@@ -57,7 +65,7 @@ struct SearchView: View {
                                         }
                                         
                                         Button(role: .destructive) {
-                                            deleteSubscription(subscription)
+                                            viewModel.deleteSubscription(subscription, from: modelContext)
                                         } label: {
                                             Label("Delete", systemImage: "trash")
                                         }
@@ -70,66 +78,16 @@ struct SearchView: View {
             }
             .navigationTitle("Search")
             .searchable(text: $searchText, prompt: "Search subscriptions...")
+            .searchFocused($isSearchFocused)
+            .onAppear {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
+                    isSearchFocused = true
+                }
+            }
             .sheet(item: $editingSubscription) { subscription in
                 EditSubscriptionView(subscription: subscription)
             }
         }
-    }
-    
-    // MARK: - Empty State (No subscriptions at all)
-    private var emptyStateView: some View {
-        VStack(spacing: 20) {
-            Image(systemName: "magnifyingglass")
-                .font(.system(size: 70))
-                .foregroundStyle(
-                    LinearGradient(
-                        colors: [.blue, .purple],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    )
-                )
-            
-            Text("No Subscriptions")
-                .font(.title2)
-                .fontWeight(.bold)
-            
-            Text("Add some subscriptions first to search through them")
-                .font(.body)
-                .foregroundColor(.secondary)
-                .multilineTextAlignment(.center)
-                .padding(.horizontal, 40)
-        }
-    }
-    
-    // MARK: - No Results View
-    private var noResultsView: some View {
-        VStack(spacing: 20) {
-            Image(systemName: "doc.text.magnifyingglass")
-                .font(.system(size: 70))
-                .foregroundStyle(
-                    .red.gradient
-//                    LinearGradient(
-//                        colors: [.blue, .purple],
-//                        startPoint: .topLeading,
-//                        endPoint: .bottomTrailing
-//                    )
-                )
-            
-            Text("No Results")
-                .font(.title2)
-                .fontWeight(.bold)
-            
-            Text("No subscriptions match \"\(searchText)\"")
-                .font(.body)
-                .foregroundColor(.secondary)
-                .multilineTextAlignment(.center)
-                .padding(.horizontal, 40)
-        }
-    }
-    
-    // MARK: - Delete
-    private func deleteSubscription(_ subscription: Subscription) {
-        modelContext.delete(subscription)
     }
 }
 

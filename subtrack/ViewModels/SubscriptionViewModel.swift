@@ -10,28 +10,40 @@ import SwiftData
 
 @Observable
 class SubscriptionViewModel {
-    var subscriptions: [Subscription] = []
-    
-    // MARK: - Computed Properties
-    var totalMonthlySpend: Double {
-        subscriptions.reduce(0) { $0 + $1.price }
+    // MARK: - Calculations
+    func totalMonthlySpend(for subscriptions: [Subscription]) -> Double {
+        subscriptions.reduce(0) { total, subscription in
+            guard subscription.isActive else { return total }
+            
+            switch subscription.type {
+            case .lifetime, .trial:
+                return total
+            case .recurring:
+                var monthlyPrice: Double = 0
+                switch subscription.cyclePeriod {
+                case .days:
+                    monthlyPrice = subscription.price * (30.0 / Double(max(1, subscription.cycleValue)))
+                case .months:
+                    monthlyPrice = subscription.price / Double(max(1, subscription.cycleValue))
+                case .years:
+                    monthlyPrice = subscription.price / (12.0 * Double(max(1, subscription.cycleValue)))
+                }
+                return total + monthlyPrice
+            }
+        }
     }
     
-    var averageSubscriptionCost: Double {
+    func averageSubscriptionCost(for subscriptions: [Subscription]) -> Double {
         guard !subscriptions.isEmpty else { return 0 }
-        return totalMonthlySpend / Double(subscriptions.count)
+        return totalMonthlySpend(for: subscriptions) / Double(subscriptions.count)
     }
     
-    var totalYearlySpend: Double {
-        totalMonthlySpend * 12
+    func totalYearlySpend(for subscriptions: [Subscription]) -> Double {
+        totalMonthlySpend(for: subscriptions) * 12
     }
     
-    var activeSubscriptionsCount: Int {
+    func activeSubscriptionsCount(for subscriptions: [Subscription]) -> Int {
         subscriptions.filter { $0.isActive }.count
-    }
-    
-    var hasSubscriptions: Bool {
-        !subscriptions.isEmpty
     }
     
     // MARK: - Actions
@@ -45,21 +57,27 @@ class SubscriptionViewModel {
         }
     }
     
-    func refreshSubscriptions(_ newSubscriptions: [Subscription]) {
-        subscriptions = newSubscriptions
-    }
-    
-    // MARK: - Subscription Statistics
-    func subscriptionsByCategory() -> [String: [Subscription]] {
+    // MARK: - Grouping
+    func subscriptionsByCategory(for subscriptions: [Subscription]) -> [String: [Subscription]] {
         Dictionary(grouping: subscriptions, by: { $0.category })
     }
     
-    func upcomingSubscriptions(within days: Int) -> [Subscription] {
+    func upcomingSubscriptions(_ subscriptions: [Subscription], within days: Int) -> [Subscription] {
         subscriptions.filter { $0.daysUntilBilling >= 0 && $0.daysUntilBilling <= days }
     }
     
-    func overdueSubscriptions() -> [Subscription] {
+    func overdueSubscriptions(_ subscriptions: [Subscription]) -> [Subscription] {
         subscriptions.filter { $0.daysUntilBilling < 0 }
     }
+    
+    // MARK: - Search
+    func filter(_ subscriptions: [Subscription], by searchText: String) -> [Subscription] {
+        if searchText.isEmpty {
+            return subscriptions
+        }
+        return subscriptions.filter { subscription in
+            subscription.name.localizedCaseInsensitiveContains(searchText) ||
+            subscription.category.localizedCaseInsensitiveContains(searchText)
+        }
+    }
 }
-
