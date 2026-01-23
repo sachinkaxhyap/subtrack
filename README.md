@@ -8,16 +8,25 @@ A simple and elegant iOS app to track all your subscriptions in one place. Know 
   <img
     src="DemoScreeshots/Screenshot-SubscriptionTab.PNG"
     width="200"
-    style="margin-right: 20px; border-radius: 20px;"
+    style="border-radius: 20px;"
   />
   <img
     src="DemoScreeshots/Screenshot-AddSubscriptionSheet.PNG"
     width="200"
     style="border-radius: 20px;"
   />
+  <img
+    src="DemoScreeshots/Screenshot-SearchTab.PNG" 
+    width="200" 
+    style="border-radius: 20px;"
+  />
+    <img src="DemoScreeshots/Screenshot-SettingsTab.PNG" 
+    width="200"
+    style="border-radius: 20px;"
+  />
 </p>
 
-<p align="center">
+<!-- <p align="center">
   <img
     src="DemoScreeshots/Screenshot-SearchTab.PNG" 
     width="200" 
@@ -27,7 +36,7 @@ A simple and elegant iOS app to track all your subscriptions in one place. Know 
     width="200"
     style="border-radius: 20px;"
   />
-</p>
+</p> -->
 
 ## Features
 
