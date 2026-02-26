@@ -22,7 +22,7 @@ struct SettingsView: View {
                                     .frame(width: 30)
                                 Text(currency.name)
                                 Text("(\(currency.code))")
-                                    .foregroundColor(.secondary)
+                                    .foregroundStyle(.secondary)
                             }
                             .tag(currency)
                         }
